@@ -1,0 +1,24 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © n2saint
+// This script creates an indicator that models the real interest rate
+// by subtracting inflation from the federal funds rate.  You can use 
+// different inflation indicators (like CPI).  It puts the line directly 
+// in the chart pane, but if you want the indicator in a separate pane, 
+// just change the code to set the indicator overlay to False.
+
+//@version=5
+indicator("RealRate (Fed Funds - Inflation Proxy)", overlay=true)
+
+// Fed Funds Rate (monthly)
+fedFunds = request.security("FRED:FEDFUNDS", "M", close)
+
+// Inflation Proxy: 10-Year Breakeven Inflation Rate
+inflation = request.security("FRED:T10YIE", "M", close)
+
+// Real Rate Calculation
+realRate = fedFunds - inflation
+
+plot(realRate, title="Real Interest Rate", color=color.teal, linewidth=2)
+hline(0, "Zero Line", color=color.gray)
+
+

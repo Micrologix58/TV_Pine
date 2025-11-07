@@ -1,0 +1,37 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © n2saint
+//
+//@version=5
+indicator("Gold/TLT Candlesticks + Bollinger Bands", overlay=false)
+
+// Retrieve daily data
+gold = request.security("OANDA:XAUUSD", "D", close)
+tlt  = request.security("NASDAQ:TLT", "D", close)
+
+// Compute the ratio
+ratio = gold / tlt
+
+// Synthetic OHLC for candlesticks
+open_ = nz(ratio[1])
+high_ = math.max(ratio, open_)
+low_  = math.min(ratio, open_)
+close_ = ratio
+
+// Plot candlestick for ratio
+plotcandle(open_, high_, low_, close_, title="Gold/TLT Ratio Candles", color=(close_ > open_ ? color.green : color.red))
+
+// Bollinger Band parameters
+length = 20
+mult = 2.0
+basis = ta.sma(ratio, length)
+dev = mult * ta.stdev(ratio, length)
+upper = basis + dev
+lower = basis - dev
+
+// Plot Bollinger Bands
+basisPlot = plot(basis, title="Basis", color=color.orange, linewidth=2)
+upperPlot = plot(upper, title="Upper Band", color=color.green)
+lowerPlot = plot(lower, title="Lower Band", color=color.red)
+fill(upperPlot, lowerPlot, color=color.new(color.gray, 80), title="Band Fill")
+
+
